@@ -7,7 +7,8 @@ import glob
 ## Enter csv number
 ## 11-27 starts from 10
 ## 11-28 starts from 43
-graph_number = 10
+## max 112
+graph_number = 112 # Edit this line for graph
 
 current_dir = str(pathlib.Path(__file__).parent.parent.resolve())
 
