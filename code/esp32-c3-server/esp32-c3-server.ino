@@ -5,14 +5,14 @@
 #include <WiFi.h>
 #include <WebServer.h> 
 
-// WIFI Settings : using local network by default - 192.168.115.225 for last test
+// WIFI Settings : using local network by default - 10.49.95.225 for last test
 // BE SURE TO DELETE BEFORE COMMIT !!!
 const char* ssid = ""; // Wifi Name
 const char* password = ""; // Wifi Password
 
 // Pin Settings 
 const int output = 8; // for ESP32 C3 Debug LED
-const int linear_pot = 3; // for main linear potentiometer
+const int linear_pot = 4; // for main linear potentiometer
 const int second_sensor = 4;
 
 // Server Settings
@@ -40,18 +40,30 @@ void handleGPIOOff() {
   handleRoot();
 }
 
-void handleDataCSV() {
+void handleDataCSV(int data_size, int interval_ms) {
   String csv_data = "";
-  for (int i=0;i<50;i++){
+  for (int i=0;i<data_size;i++){
     csv_data += String(millis());
-    csv_data += ", ";
+    csv_data += ",";
     csv_data += String(analogRead(linear_pot));
-    csv_data += ", ";
-    csv_data += String(analogRead(second_sensor));
+    //csv_data += ",";
+    //csv_data += String(analogRead(second_sensor));
     csv_data += "\n";
-    delay(1);
+    delay(interval_ms);
   }
-  server.send(200, "text/html", csv_data);
+  server.send(200, "text/csv", csv_data);
+}
+
+void handleDataCSV1(){
+  handleDataCSV(30,1000);
+}
+
+void handleDataCSV2(){
+  handleDataCSV(300,100);
+}
+
+void handleDataCSV3(){
+  handleDataCSV(8000,2);
 }
 
 // Function to handle the root URL and show the current state
@@ -107,7 +119,9 @@ void setup() {
   server.on("/", handleRoot);
   server.on("/on", handleGPIOOn);
   server.on("/off", handleGPIOOff);
-  server.on("/csv", handleDataCSV);
+  server.on("/csv30", handleDataCSV1);
+  server.on("/csv300", handleDataCSV2);
+  server.on("/csv", handleDataCSV3);
 
   // Start the web server
   server.begin();
@@ -117,4 +131,5 @@ void setup() {
 void loop() {
   // Handle incoming client requests
   server.handleClient();
+  Serial.println(analogRead(linear_pot));
 }
